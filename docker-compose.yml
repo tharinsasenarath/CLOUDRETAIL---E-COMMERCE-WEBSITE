@@ -1,0 +1,76 @@
+version: "3.9"
+
+services:
+  gateway-service:
+    build: ./services/gateway-service
+    image: cloudretail-gateway-service
+    container_name: gateway-service
+    ports:
+      - "8000:8000"
+    depends_on:
+      - user-service
+      - catalog-service
+      - cart-service
+      - order-service
+      - inventory-service
+      - payment-service
+
+  user-service:
+    build: ./services/user-service
+    image: cloudretail-user-service
+    container_name: user-service
+    ports:
+      - "8001:8000"
+
+  catalog-service:
+    build: ./services/catalog-service
+    image: cloudretail-catalog-service
+    container_name: catalog-service
+    ports:
+      - "8002:8000"
+
+  cart-service:
+    build: ./services/cart-service
+    image: cloudretail-cart-service
+    container_name: cart-service
+    ports:
+      - "8003:8000"
+
+  order-service:
+    build: ./services/order-service
+    image: cloudretail-order-service
+    container_name: order-service
+    ports:
+      - "8004:8000"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - inventory-service
+      - payment-service
+      - redis
+
+  inventory-service:
+    build: ./services/inventory-service
+    image: cloudretail-inventory-service
+    container_name: inventory-service
+    ports:
+      - "8005:8000"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+
+  payment-service:
+    build: ./services/payment-service
+    image: cloudretail-payment-service
+    container_name: payment-service
+    ports:
+      - "8006:8000"
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+
+
