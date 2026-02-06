@@ -15,8 +15,9 @@ const IMAGE_MAP = {
 };
 
 export default function ProductCard({ product, stock, onAdd }) {
-  const available = stock?.available ?? 0;
+  const available = Number(stock ?? 0);
   const inStock = available > 0;
+
 
   const imgUrl = useMemo(() => {
     return IMAGE_MAP[product?.name] || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=60";

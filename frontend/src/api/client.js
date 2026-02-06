@@ -1,4 +1,4 @@
-const BASE_URL = "";
+const BASE_URL = ""; // SAME ORIGIN (CloudFront / localhost both work)
 
 async function request(path, options = {}) {
   const url = `${BASE_URL}${path}`;
@@ -32,12 +32,9 @@ async function request(path, options = {}) {
 
 export const api = {
   get: (path) => request(path),
-
   post: (path, body) =>
     request(path, { method: "POST", body: JSON.stringify(body) }),
-
   put: (path, body) =>
     request(path, { method: "PUT", body: JSON.stringify(body) }),
-
   del: (path) => request(path, { method: "DELETE" }),
 };

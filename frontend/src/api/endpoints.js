@@ -5,14 +5,10 @@ export const endpoints = {
   getUser: (userId) => `/api/v1/users/users/${userId}`,
   updateUser: (userId) => `/api/v1/users/users/${userId}`,
 
-
   // Catalog
   products: "/api/v1/catalog/products",
-  createProduct: "/api/v1/catalog/products", // POST { name, price }
-
-  // Inventory
-  stock: (productId) => `/api/v1/inventory/inventory/stock/${productId}`,
-  seedStock: "/api/v1/inventory/inventory/seed", // POST { productId, quantity }
+  createProduct: "/api/v1/catalog/products", // POST { name, price, stockQty? }
+  seedDemo: "/api/v1/catalog/seed", // POST (no body)
 
   // Cart (requires userId)
   cartGet: (userId) => `/api/v1/cart/cart/${userId}`,

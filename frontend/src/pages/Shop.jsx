@@ -24,7 +24,6 @@ export default function Shop() {
   const auth = getAuth();
 
   const [products, setProducts] = useState([]);
-  const [stockMap, setStockMap] = useState({});
   const [cart, setCart] = useState({ items: [] });
 
   const [loading, setLoading] = useState(false);
@@ -57,16 +56,24 @@ export default function Shop() {
       const p = passedProducts || (await api.get(endpoints.products));
       setProducts(p);
 
-      const pairs = await Promise.all(
-        p.map(async (prod) => {
-          const s = await api.get(endpoints.stock(prod.id));
-          return [prod.id, s];
-        })
-      );
+      
+      async function loadProductsAndStock(passedProducts = null) {
+  setLoading(true);
+  setMsg({ type: "info", text: "" });
 
-      const m = {};
-      for (const [id, s] of pairs) m[id] = s;
-      setStockMap(m);
+  try {
+    const p = passedProducts || (await api.get(endpoints.products));
+    setProducts(p);
+    // ✅ stockQty already inside product
+  } catch (err) {
+    setMsg({ type: "error", text: err.message });
+  } finally {
+    setLoading(false);
+  }
+}
+
+
+
     } catch (err) {
       setMsg({ type: "error", text: err.message });
     } finally {
@@ -160,40 +167,13 @@ export default function Shop() {
   // KEY FIX: Seed stock for ALL IDs (duplicates) + show unique products
   async function seedDemoItems() {
     setLoading(true);
-    setMsg({ type: "info", text: "Seeding demo products + stock..." });
+    setMsg({ type: "info", text: "Seeding demo products..." });
 
     try {
-      // Create products (duplicates may happen)
-      for (const item of DEMO_PRODUCTS) {
-        try {
-          await api.post(endpoints.createProduct, { name: item.name, price: item.price });
-        } catch {
-          // ignore errors, continue
-        }
-      }
+      // New: seed demo products + stock inside Catalog (Inventory-Lite)
+      await api.post(endpoints.seedDemo);
 
-      // Get updated products
-      const all = await api.get(endpoints.products);
-
-      // Build latest product per name (so UI & seeding use the same IDs)
-const latestByName = new Map();
-for (const p of all) {
-  latestByName.set(p.name, p); // last one wins
-}
-
-    // Seed inventory for the latest product ID of each demo item
-for (const item of DEMO_PRODUCTS) {
-  const prod = latestByName.get(item.name);
-  if (!prod) continue;
-
-  await api.post(endpoints.seedStock, {
-    productId: prod.id,
-    quantity: item.qty,
-  });
-}
-
-
-      setMsg({ type: "success", text: "Demo items seeded  Refreshing..." });
+      setMsg({ type: "success", text: "Demo items seeded. Refreshing..." });
       await refreshAll();
     } catch (err) {
       setMsg({ type: "error", text: err.message });
@@ -299,9 +279,10 @@ for (const item of DEMO_PRODUCTS) {
               <ProductCard
                 key={p.id}
                 product={p}
-                stock={stockMap[p.id]}
+                stock={p.stockQty}
                 onAdd={addToCart}
-              />
+/>
+
             ))}
           </section>
 
@@ -344,10 +325,6 @@ for (const item of DEMO_PRODUCTS) {
               >
                 Checkout
               </button>
-
-              <div className="muted small">
-                Uses <code>POST /api/v1/orders/orders</code> → CONFIRMED/FAILED + compensation.
-              </div>
             </div>
           </aside>
         </div>
